@@ -6,10 +6,6 @@ Reconstructed a five-stage OAuth consent-phishing kill chain in a live Azure ten
 
 There was no available log telemetry for the attack chain that is referenced in this document. All queries used were run against log data from a different environment to demonstrate detection logic that can be utilized to uncover the techniques performed in the scenario. All queries would need to be tuned to the environment that they are being run against and should be anchored to a time window to prevent significant noise.
 
-<details open>
-<summary><h1>Investigation</h1></summary>
-
-
 | Stage | What happens | Jump to |
 |---|---|---|
 | [Entry](#entry) | Carl's session is stolen through a fake login portal | [Mitigation](#preventionmitigation) · [Detection](#detection) · [MITRE](#mitre-attck) |
@@ -20,6 +16,9 @@ There was no available log telemetry for the attack chain that is referenced in 
 
  
 **Wrap-up:** [Findings](#findings) · [Recommendations](#recommendations) · [Lessons Learned](#lessons-learned)
+
+<details open>
+<summary><h1>Investigation</h1></summary>
 
 ## `Entry`
 
@@ -65,7 +64,7 @@ SigninLogs
 | sort by UserPrincipalName asc, Total_Logins desc
 ```
 
-![](attachments/Pasted%20image%2020261222090706.png)
+![](Attachments/Pasted%20image%2020261222090706.png)
 
 Any anomaly being uncovered is a starting point, not a verdict. Further corroboration would be needed after the discovery. `OfficeActivity` and `AuditLogs` would be good data to pivot on.
 
@@ -86,10 +85,10 @@ The adversary has gained access into the tenant, and the common next steps are e
 With that client secret, the adversary can sign in as the legacy application itself and use whatever permissions it holds. Even if Carl's credentials are rotated and his sessions are revoked, the adversary now has a backdoor into the tenant that lasts until the client secret is removed or expires. An important discovery is that this application carries the `Directory.Read.All` and `User.Read.All` application permissions. Carl could already read much of the directory as a standard user, but the application can do it without a user, without MFA, and long after Carl's access is revoked. This allows for a map of the tenant identifying who the admins are and which applications to go to next. This effectively provides the adversary a list of high-value targets that they can attempt to break into or perform a targeted phishing campaign on in the future.
 
 
-![](attachments/Pasted%20image%2020261221224637.png)
+![](Attachments/Pasted%20image%2020261221224637.png)
 
 
-![](attachments/Pasted%20image%2020261221224656.png)
+![](Attachments/Pasted%20image%2020261221224656.png)
 
 
 ### Prevention/Mitigation
@@ -126,7 +125,7 @@ AuditLogs
 | sort by TimeGenerated desc
 ```
 
-![](attachments/Pasted%20image%2020261222112148.png)
+![](Attachments/Pasted%20image%2020261222112148.png)
 
 `ClientAppId` is the application that was used to make the change, not the application that was changed. This is useful as a secret added through Microsoft Graph PowerShell will stand out from one added through the Entra admin center, which is exactly what a secret with a several decades long expiration date would require.
 
@@ -178,7 +177,7 @@ AuditLogs
 ```
 
 
-![](attachments/Pasted%20image%2020261222112054.png)
+![](Attachments/Pasted%20image%2020261222112054.png)
 
 ### MITRE ATT&CK
 
@@ -200,9 +199,9 @@ If Carl's sessions are revoked, his password is reset, and the client secret is 
 
 The legacy application also has an app role, `Legacy.Sync.AllTenants`, that is enabled and can be assigned to users, groups, and applications. This is arguably more concerning than the exposed scope. The scope still relies on a user consenting, whereas an app role that is assigned to an application allows that application to call the legacy API as itself. If `Mad-Hat-Labs-App` was assigned this role, the adversary wouldn't need to phish anyone at all. They could simply sign in as the rogue app and call the legacy backend directly. The name of the role suggests that it reaches beyond this tenant, but the name alone does not prove anything, as the role is only able to do what the backend code allows it to do. From the configuration alone, it is not clear whether the adversary created this role, if it was already there, or if it has been assigned to anything.
 
-![](attachments/Pasted%20image%2020261221224814.png)
+![](Attachments/Pasted%20image%2020261221224814.png)
 
-![](attachments/Pasted%20image%2020261222093603.png)
+![](Attachments/Pasted%20image%2020261222093603.png)
 
 ### Prevention/Mitigation
 
@@ -247,7 +246,7 @@ AuditLogs
 | sort by TimeGenerated desc
 ```
 
-![](attachments/Pasted%20image%2020261222111947.png)
+![](Attachments/Pasted%20image%2020261222111947.png)
 
 ### MITRE ATT&CK
 
@@ -313,7 +312,7 @@ AuditLogs
 | sort by First_Seen asc
 ```
 
-![](attachments/Pasted%20image%2020261222111848.png)
+![](Attachments/Pasted%20image%2020261222111848.png)
 
 Observing the output can assist with uncovering a user consenting to rogue applications. Adding a `where` clause after the `summarize` block to exclude approved applications can help reduce noise. However, this must be used cautiously, as even if the app is legitimate, the question still needs to be asked whether or not a specific user should be accessing the application in the first place.
 
