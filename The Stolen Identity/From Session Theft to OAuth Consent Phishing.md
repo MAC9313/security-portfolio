@@ -2,7 +2,7 @@
 
 Reconstructed a five-stage OAuth consent-phishing kill chain in a live Azure tenant through forensic analysis of two linked app registrations.
 
-`Important Note:` AI was used for editing and crafting queries to assist in extractions for nested fields and detection logic,. Although many appear to be complex, simply reading a related log event while following the extraction lines in the query makes it easier to follow along with the operations that are taking place. Understanding the logic of the queries and what behavior you're trying to uncover is the most important concept to grasp in the detection sections.
+`Transparency note:` I wrote most of this myself, using the Entra ID and cyber defenders cloud threat detection module as references. I used AI to edit my draft, challenge my reasoning, explain some of the techniques (persistence/loot sections), and help craft the KQL queries. Although many queries appear to be complex, simply reading a related log event while following the extraction lines in the query makes it easier to follow along with the operations that are taking place. Understanding the logic of the queries and what behavior you're trying to uncover is the most important concept to grasp in the detection sections.
 
 There was no available log telemetry for the attack chain that is referenced in this document. All queries used were run against log data from a different environment to demonstrate detection logic that can be utilized to uncover the techniques performed in the scenario. All queries would need to be tuned to the environment that they are being run against and should be anchored to a time window to prevent significant noise.
 
