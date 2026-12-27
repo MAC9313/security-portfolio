@@ -312,7 +312,8 @@ AuditLogs
 | sort by First_Seen asc
 ```
 
-![](Attachments/Pasted%20image%20261221190843.png)
+
+![](Attachments/Pasted%20image%2020261221190843.png)
 
 Observing the output can assist with uncovering a user consenting to rogue applications. Adding a `where` clause after the `summarize` block to exclude approved applications can help reduce noise. However, this must be used cautiously, as even if the app is legitimate, the question still needs to be asked whether or not a specific user should be accessing the application in the first place.
 
